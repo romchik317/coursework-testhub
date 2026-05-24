@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Перегляд бага - TestHub</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .sidebar {
+        min-height: 100vh;
+        width: 280px;
+        background-color: #212529;
+        color: white;
+        position: fixed;
+      }
+      .main-content {
+        margin-left: 280px;
+        padding: 20px;
+      }
+      .nav-link {
+        color: #adb5bd;
+      }
+      .info-block {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+      }
+      .info-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar d-flex flex-column p-3">
+      <a
+        href="/"
+        class="d-flex align-items-center mb-3 text-white text-decoration-none"
+      >
+        <i class="bi bi-check2-square fs-3 me-2"></i
+        ><span class="fs-4">TestHub</span>
+      </a>
+      <hr />
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li>
+          <a href="/" class="nav-link"
+            ><i class="bi bi-speedometer2 me-2"></i> Dashboard</a
+          >
+        </li>
+        <li>
+          <a href="/test-cases.html" class="nav-link"
+            ><i class="bi bi-file-earmark-text me-2"></i> Test Cases</a
+          >
+        </li>
+        <li>
+          <a href="/issues.html" class="nav-link text-white bg-primary"
+            ><i class="bi bi-bug me-2"></i> Issues</a
+          >
+        </li>
+         <li>
+          <a href="/projects.html" class="nav-link"
+            ><i class="bi bi-folder me-2"></i> Projects</a
+          >
+        </li>
+      </ul>
+      </ul>
+      
+      <!-- НОВИЙ БЛОК: Профіль користувача -->
+      <div class="mt-auto border-top pt-3 border-secondary">
+          <div class="d-flex align-items-center text-white mb-2">
+              <i class="bi bi-person-circle fs-3 me-2 text-info"></i>
+              <div style="line-height: 1.2;">
+                  <strong id="current-user-name">Завантаження...</strong><br>
+                  <small id="current-user-role" class="text-muted">...</small>
+              </div>
+          </div>
+          <button onclick="logout()" class="btn btn-sm btn-outline-light w-100 mt-2">
+              <i class="bi bi-box-arrow-right me-1"></i> Вийти
+          </button>
+      </div>
+
+    </div>
+    </div>
+
+    <main class="main-content">
+      <header
+        class="d-flex justify-content-between align-items-center pb-2 mb-4 border-bottom"
+      >
+        <h1 class="h2">
+          Баг <span id="bug-id-display" class="text-danger"></span>
+        </h1>
+        <div>
+          <a href="/issues.html" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left me-1"></i> Назад до списку
+          </a>
+          <!-- Кнопка переходу на сторінку редагування -->
+          <a href="#" id="edit-btn" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil me-1"></i> Редагувати
+          </a>
+        </div>
+      </header>
+
+      <div class="row">
+        <div class="col-md-8">
+          <!-- Основна інформація -->
+          <div class="info-block border-top border-danger border-4">
+            <h3 id="bug-title" class="mb-4">Завантаження...</h3>
+
+            <div>
+              <div class="info-label">
+                <i class="bi bi-card-text me-1"></i> Опис дефекту 
+              </div>
+              
+              <pre
+                id="bug-desc"
+                class="bg-light p-3 rounded border mt-2"
+                style="font-family: inherit; white-space: pre-wrap"
+              ></pre>
+              <div class="mt-4">
+            <h6 class="text-muted fw-bold text-uppercase mb-2" style="font-size: 0.8rem;">Кроки для відтворення</h6>
+            <div id="bug-steps" class="bg-light p-3 rounded border mb-3" style="white-space: pre-wrap; font-family: inherit; min-height: 60px;"></div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <h6 class="text-muted fw-bold text-uppercase mb-2" style="font-size: 0.8rem;">Очікуваний результат</h6>
+                <div id="bug-expected" class="bg-light p-3 rounded border" style="white-space: pre-wrap; min-height: 80px;"></div>
+              </div>
+              <div class="col-md-6">
+                <h6 class="text-muted fw-bold text-uppercase mb-2" style="font-size: 0.8rem;">Фактичний результат</h6>
+                <div id="bug-actual" class="bg-light p-3 rounded border text-danger" style="white-space: pre-wrap; min-height: 80px;"></div>
+              </div>
+            </div>
+
+            <h6 class="text-muted fw-bold text-uppercase mb-2" style="font-size: 0.8rem;">Середовище (Environment)</h6>
+            <div id="bug-env" class="bg-light p-2 rounded border mb-3"></div>
+          </div>
+            </div>
+          </div>
+          <div id="attachment-container" class="mt-4 d-none">
+            <h6 class="fw-bold text-muted"><i class="bi bi-paperclip me-1"></i>Вкладення:</h6>
+            <div class="border rounded p-2 bg-white text-center shadow-sm">
+              <a id="attachment-link" href="#" target="_blank">
+                <img id="attachment-preview" src="" alt="Screenshot" class="img-fluid rounded" style="max-height: 400px; object-fit: contain;">
+              </a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="col-md-4">
+          <div class="info-block bg-light border-0">
+            <h5 class="mb-3 border-bottom pb-2">Атрибути</h5>
+
+            <div class="mb-3">
+              <div class="info-label">Проєкт</div>
+              <span id="bug-project-name" class="fw-bold text-primary">Завантаження...</span>
+            </div>
+
+            <div class="mb-3">
+              <div class="info-label">Статус</div>
+              <span id="bug-status" class="badge fs-6">Завантаження...</span>
+            </div>
+
+            <div class="mb-3">
+              <div class="info-label">Пріоритет</div>
+              <span id="bug-priority" class="badge fs-6">Завантаження...</span>
+            </div>
+
+            <div class="mb-3">
+  <div class="info-label">Reporter (Автор)</div>
+  <span id="bug-reporter-view" class="text-dark">
+    <i class="bi bi-person-fill me-1"></i>Завантаження...
+  </span>
+</div>
+
+            <div class="mb-3">
+              <div class="info-label">Знайдено (Дата створення)</div>
+              <div id="bug-date" class="text-muted small"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // ==========================================
+      // ПЕРЕВІРКА АВТОРИЗАЦІЇ
+      // ==========================================
+      async function checkAuth() {
+          const res = await fetch('/api/me');
+          
+          if (!res.ok) {
+              window.location.href = '/login.html';
+              return;
+          }
+          
+          const currentUser = await res.json();
+          
+          // Виводимо ім'я та роль у меню
+          // Виводимо ім'я та роль у меню
+  if(document.getElementById('current-user-name')) {
+      document.getElementById('current-user-name').innerText = currentUser.fullName;
+      document.getElementById('current-user-role').innerText = currentUser.role;
+  }
+
+  // 🔥 НОВИЙ РЯДОК: Динамічно виводимо автора багу на сторінці перегляду
+  if(document.getElementById('bug-reporter-view')) {
+      document.getElementById('bug-reporter-view').innerHTML = `<i class="bi bi-person-fill me-1"></i>${currentUser.fullName}`;
+  }
+
+          // 🔥 МАГІЯ: Якщо це Viewer, ховаємо кнопку "Редагувати"
+          if (currentUser.role === 'Viewer') {
+              const editBtn = document.getElementById('edit-btn');
+              if (editBtn) editBtn.style.display = 'none';
+          }
+      }
+
+      // Функція для кнопки "Вийти"
+      async function logout() {
+          await fetch('/api/logout', { method: 'POST' });
+          window.location.href = '/login.html';
+      }
+
+      checkAuth();
+      // Отримуємо ID з URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const bugId = urlParams.get("id");
+
+      if (!bugId) {
+        alert("Помилка: ID не знайдено!");
+        window.location.href = "/issues.html";
+      }
+
+      document.getElementById("bug-id-display").innerText = `#BUG-${bugId}`;
+
+      // Налаштовуємо посилання для кнопки "Редагувати"
+      document.getElementById("edit-btn").href = `/edit-bug.html?id=${bugId}`;
+
+      // Завантажуємо дані з сервера
+      // Завантажуємо дані з сервера
+      fetch(`/api/issues/${bugId}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.error) return (window.location.href = "/issues.html");
+
+          // Текстові дані
+          document.getElementById("bug-title").innerText = data.title || "Без назви";
+          document.getElementById("bug-desc").innerText = data.description || "Опис відсутній";
+          document.getElementById("bug-steps").innerText = data.steps || "Не вказано";
+          document.getElementById("bug-expected").innerText = data.expected_result || "Не вказано";
+          document.getElementById("bug-actual").innerText = data.actual_result || "Не вказано";
+          document.getElementById("bug-env").innerText = data.environment || "Не вказано";
+
+          // Форматування дати
+          if (data.created_at) {
+            let d = new Date(data.created_at + "Z");
+            document.getElementById("bug-date").innerText =
+              d.toLocaleDateString("uk-UA") + " " + d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+          } else {
+            document.getElementById("bug-date").innerText = "Невідомо";
+          }
+
+          // Кольори статусів
+          const statusEl = document.getElementById("bug-status");
+          statusEl.innerText = data.status || "Open";
+          if (data.status === "Open") statusEl.className = "badge bg-danger fs-6";
+          else if (data.status === "In Progress") statusEl.className = "badge bg-warning text-dark fs-6";
+          else if (data.status === "Resolved") statusEl.className = "badge bg-success fs-6";
+          else if (data.status === "Reopened") statusEl.className = "badge bg-info text-dark fs-6";
+          else statusEl.className = "badge bg-secondary fs-6";
+
+          // Кольори пріоритетів
+          const prioEl = document.getElementById("bug-priority");
+          prioEl.innerText = data.priority || "Medium";
+          if (data.priority === "Critical") prioEl.className = "badge bg-dark fs-6";
+          else if (data.priority === "High") prioEl.className = "badge bg-danger fs-6";
+          else if (data.priority === "Medium") prioEl.className = "badge bg-warning text-dark fs-6";
+          else prioEl.className = "badge bg-info text-dark fs-6";
+
+          // 🔥 ВІДОБРАЖЕННЯ ПРОЄКТУ (БЕЗПЕЧНИЙ БЛОК)
+          try {
+              const pId = data.project_id || data.projectId;
+              if (pId) {
+                  fetch('/api/projects')
+                    .then(res => res.json())
+                    .then(projects => {
+                        const proj = projects.find(p => p.id == pId);
+                        document.getElementById("bug-project-name").innerText = proj ? proj.name : "Проєкт видалено";
+                    })
+                    .catch(() => {
+                        document.getElementById("bug-project-name").innerText = "Помилка завантаження";
+                    });
+              } else {
+                  document.getElementById("bug-project-name").innerText = "Не прив'язано";
+              }
+          } catch (e) {
+              console.error(e);
+          }
+
+          // 🔥 ЛОГІКА ДЛЯ ПОКАЗУ КАРТИНКИ
+          if (data.attachment) {
+            const container = document.getElementById('attachment-container');
+            const img = document.getElementById('attachment-preview');
+            const link = document.getElementById('attachment-link');
+
+            const filePath = `/uploads/${data.attachment}`;
+            img.src = filePath;
+            link.href = filePath;
+            container.classList.remove('d-none'); 
+          }
+        })
+        .catch(error => {
+            console.error("Помилка завантаження бага:", error);
+        });
+    </script>
+  </body>
+</html>

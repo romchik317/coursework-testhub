@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Перегляд тест-кейсу - TestHub</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .sidebar {
+        min-height: 100vh;
+        width: 280px;
+        background-color: #212529;
+        color: white;
+        position: fixed;
+      }
+      .main-content {
+        margin-left: 280px;
+        padding: 20px;
+      }
+      .nav-link {
+        color: #adb5bd;
+      }
+      .info-block {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+      }
+      .info-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar d-flex flex-column p-3">
+      <a
+        href="/"
+        class="d-flex align-items-center mb-3 text-white text-decoration-none"
+      >
+        <i class="bi bi-check2-square fs-3 me-2"></i
+        ><span class="fs-4">TestHub</span>
+      </a>
+      <hr />
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li>
+          <a href="/" class="nav-link"
+            ><i class="bi bi-speedometer2 me-2"></i> Dashboard</a
+          >
+        </li>
+        <li>
+          <a href="/test-cases.html" class="nav-link text-white bg-primary"
+            ><i class="bi bi-file-earmark-text me-2"></i> Test Cases</a
+          >
+        </li>
+        <li>
+          <a href="/issues.html" class="nav-link"
+            ><i class="bi bi-bug me-2"></i> Issues</a
+          >
+        </li>
+        <li>
+          <a href="/projects.html" class="nav-link"
+            ><i class="bi bi-folder me-2"></i> Projects</a
+          >
+        </li>
+      </ul>
+      <div class="mt-auto border-top pt-3 border-secondary">
+        <div class="d-flex align-items-center text-white mb-2">
+          <i class="bi bi-person-circle fs-3 me-2 text-info"></i>
+          <div style="line-height: 1.2">
+            <strong id="current-user-name">Завантаження...</strong><br />
+            <small id="current-user-role" class="text-muted">...</small>
+          </div>
+        </div>
+        <button
+          onclick="logout()"
+          class="btn btn-sm btn-outline-light w-100 mt-2"
+        >
+          <i class="bi bi-box-arrow-right me-1"></i> Вийти
+        </button>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <header
+        class="d-flex justify-content-between align-items-center pb-2 mb-4 border-bottom"
+      >
+        <h1 class="h2">
+          Тест-кейс <span id="tc-id-display" class="text-primary"></span>
+        </h1>
+        <div>
+          <a
+            href="/test-cases.html"
+            class="btn btn-outline-secondary btn-sm me-2"
+          >
+            <i class="bi bi-arrow-left me-1"></i> Назад до списку
+          </a>
+          <!-- Ось кнопка переходу на сторінку редагування -->
+          <a href="#" id="edit-btn" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil me-1"></i> Редагувати
+          </a>
+        </div>
+      </header>
+
+      <div class="row">
+        <div class="col-md-8">
+          <!-- Основна інформація -->
+          <div class="info-block">
+            <h3 id="tc-title" class="mb-4">Завантаження...</h3>
+
+            <div class="mb-4">
+              <div class="info-label">Передумови (Preconditions)</div>
+              <div id="tc-desc" class="text-dark"></div>
+            </div>
+
+            <div class="mb-4">
+              <div class="info-label">Кроки відтворення</div>
+              <pre
+                id="tc-steps"
+                class="bg-light p-3 rounded border"
+                style="font-family: inherit; white-space: pre-wrap"
+              ></pre>
+            </div>
+
+            <div>
+              <div class="info-label text-success">
+                <i class="bi bi-bullseye me-1"></i> Очікуваний результат
+              </div>
+              <div id="tc-expected" class="fw-medium"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <!-- Бічна панель з атрибутами -->
+          <div class="info-block bg-light border-0">
+            <h5 class="mb-3 border-bottom pb-2">Атрибути</h5>
+
+            <div class="mb-3">
+              <div class="info-label">Статус</div>
+              <span id="tc-status" class="badge fs-6">Завантаження...</span>
+            </div>
+
+            <div class="mb-3">
+              <div class="info-label">Пріоритет</div>
+              <span id="tc-priority" class="badge fs-6">Завантаження...</span>
+            </div>
+
+            <div class="mb-3">
+              <div class="info-label">Створено</div>
+              <div id="tc-date" class="text-muted small"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Отримуємо ID з URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const tcId = urlParams.get("id");
+
+      if (!tcId) {
+        alert("Помилка: ID не знайдено!");
+        window.location.href = "/test-cases.html";
+      }
+
+      document.getElementById("tc-id-display").innerText = `#TC-${tcId}`;
+
+      // Налаштовуємо посилання для кнопки "Редагувати"
+      document.getElementById("edit-btn").href =
+        `/edit-test-case.html?id=${tcId}`;
+
+      // Завантажуємо дані з сервера
+      fetch(`/api/test-cases/${tcId}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.error) return (window.location.href = "/test-cases.html");
+
+          document.getElementById("tc-title").innerText =
+            data.title || "Без назви";
+          document.getElementById("tc-desc").innerText =
+            data.description || "Немає передумов";
+          document.getElementById("tc-steps").innerText =
+            data.steps || "Немає кроків";
+          document.getElementById("tc-expected").innerText =
+            data.expected_result || "Не вказано";
+
+          // Форматування дати
+          if (data.created_at) {
+            let d = new Date(data.created_at + "Z");
+            document.getElementById("tc-date").innerText =
+              d.toLocaleDateString("uk-UA") +
+              " " +
+              d.toLocaleTimeString("uk-UA", {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+          } else {
+            document.getElementById("tc-date").innerText = "Невідомо";
+          }
+
+          // Кольори статусів
+          const statusEl = document.getElementById("tc-status");
+          statusEl.innerText = data.status || "Untested";
+          if (data.status === "Passed")
+            statusEl.className = "badge bg-success fs-6";
+          else if (data.status === "Failed")
+            statusEl.className = "badge bg-danger fs-6";
+          else if (data.status === "Blocked")
+            statusEl.className = "badge bg-warning text-dark fs-6";
+          else statusEl.className = "badge bg-secondary fs-6";
+
+          // Кольори пріоритетів
+          const prioEl = document.getElementById("tc-priority");
+          prioEl.innerText = data.priority || "Medium";
+          if (data.priority === "High")
+            prioEl.className = "badge bg-danger fs-6";
+          else if (data.priority === "Medium")
+            prioEl.className = "badge bg-warning text-dark fs-6";
+          else prioEl.className = "badge bg-info text-dark fs-6";
+        });
+    </script>
+    <script>
+      let currentUser = null;
+
+      async function checkAuth() {
+        const res = await fetch("/api/me");
+
+        // Якщо користувач не авторизований, викидаємо на логін
+        if (!res.ok) {
+          window.location.href = "/login.html";
+          return;
+        }
+
+        currentUser = await res.json();
+
+        // Підставляємо реальне ім'я та роль замість "Завантаження..."
+        document.getElementById("current-user-name").innerText =
+          currentUser.fullName;
+        document.getElementById("current-user-role").innerText =
+          currentUser.role;
+      }
+
+      // Функція для кнопки "Вийти"
+      async function logout() {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.href = "/login.html";
+      }
+
+      // Одразу запускаємо перевірку при відкритті сторінки!
+      checkAuth();
+    </script>
+  </body>
+</html>

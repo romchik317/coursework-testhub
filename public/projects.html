@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TestHub - Проєкти</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .sidebar {
+        min-height: 100vh;
+        width: 280px;
+        background-color: #212529;
+        color: white;
+        position: fixed;
+      }
+      .main-content {
+        margin-left: 280px;
+        padding: 20px;
+      }
+      .nav-link {
+        color: #adb5bd;
+      }
+      .nav-link.active {
+        color: white;
+        background-color: #0d6efd;
+      }
+      /* Стиль для карток проєктів */
+      .project-card {
+        transition: transform 0.2s;
+        border-radius: 10px;
+        border-left: 5px solid #0d6efd !important;
+      }
+      .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar d-flex flex-column p-3">
+      <a
+        href="/"
+        class="d-flex align-items-center mb-3 text-white text-decoration-none"
+      >
+        <i class="bi bi-check2-square fs-3 me-2"></i
+        ><span class="fs-4">TestHub</span>
+      </a>
+      <hr />
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li>
+          <a href="/" class="nav-link"
+            ><i class="bi bi-speedometer2 me-2"></i> Dashboard</a
+          >
+        </li>
+
+        <li>
+          <a href="/test-cases.html" class="nav-link"
+            ><i class="bi bi-file-earmark-text me-2"></i> Test Cases</a
+          >
+        </li>
+        <li>
+          <a href="/issues.html" class="nav-link"
+            ><i class="bi bi-bug me-2"></i> Issues</a
+          >
+        </li>
+        <li>
+          <a href="/projects.html" class="nav-link active"
+            ><i class="bi bi-folder me-2"></i> Projects</a
+          >
+        </li>
+      </ul>
+
+      <div class="mt-auto border-top pt-3 border-secondary">
+        <div class="d-flex align-items-center text-white mb-2">
+          <i class="bi bi-person-circle fs-3 me-2 text-info"></i>
+          <div style="line-height: 1.2">
+            <strong id="current-user-name">Завантаження...</strong><br />
+            <small id="current-user-role" class="text-muted">...</small>
+          </div>
+        </div>
+        <button
+          onclick="logout()"
+          class="btn btn-sm btn-outline-light w-100 mt-2"
+        >
+          <i class="bi bi-box-arrow-right me-1"></i> Вийти
+        </button>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <header
+        class="d-flex justify-content-between align-items-center pb-2 mb-4 border-bottom"
+      >
+        <h1 class="h2">Проєкти</h1>
+        <button
+          id="create-project-btn"
+          class="btn btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#createProjectModal"
+        >
+          <i class="bi bi-plus-circle me-2"></i>Створити проєкт
+        </button>
+      </header>
+
+      <div class="row" id="projects-list"></div>
+    </main>
+
+    <div class="modal fade" id="createProjectModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">
+              <i class="bi bi-folder-plus me-2"></i>Новий проєкт
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label text-muted">Назва проєкту</label>
+              <input
+                type="text"
+                id="new-project-name"
+                class="form-control form-control-lg"
+                placeholder="Наприклад: Banking App"
+              />
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Скасувати
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="createProject()"
+            >
+              Створити
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      let currentUser = null;
+
+      async function checkAuth() {
+        const res = await fetch("/api/me");
+        if (!res.ok) return (window.location.href = "/login.html");
+
+        currentUser = await res.json();
+        document.getElementById("current-user-name").innerText =
+          currentUser.fullName;
+        document.getElementById("current-user-role").innerText =
+          currentUser.role;
+
+        if (currentUser.role === "Viewer") {
+          document.getElementById("create-project-btn").style.display = "none";
+          const style = document.createElement("style");
+          style.innerHTML = ".delete-project-btn { display: none !important; }";
+          document.head.appendChild(style);
+        }
+      }
+
+      async function logout() {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.href = "/login.html";
+      }
+
+      async function loadProjects() {
+        const res = await fetch("/api/projects");
+        const projects = await res.json();
+        const container = document.getElementById("projects-list");
+
+        container.innerHTML = "";
+
+        projects.forEach((p) => {
+          container.innerHTML += `
+            <div class="col-md-4 mb-4">
+              <div class="card project-card shadow-sm h-100 border-0 position-relative">
+                
+                <button class="btn btn-sm text-danger position-absolute top-0 end-0 m-2 delete-project-btn" 
+                        onclick="deleteProject(${p.id})" title="Видалити проєкт">
+                    <i class="bi bi-trash3 fs-5"></i>
+                </button>
+
+                <div class="card-body mt-2">
+                  <h4 class="card-title fw-bold mb-3">${p.name}</h4>
+                  <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                    <span class="text-secondary"><i class="bi bi-file-earmark-text me-2"></i>Test Cases</span>
+                    <span class="badge bg-secondary rounded-pill fs-6">${p.test_count}</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded">
+                    <span class="text-danger"><i class="bi bi-bug me-2"></i>Open Bugs</span>
+                    <span class="badge bg-danger rounded-pill fs-6">${p.open_bug_count}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      async function createProject() {
+        const nameInput = document.getElementById("new-project-name");
+        const name = nameInput.value.trim();
+
+        if (!name) return alert("Введіть назву проєкту!");
+
+        const res = await fetch("/api/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name }),
+        });
+
+        if (res.ok) {
+          const modal = bootstrap.Modal.getInstance(
+            document.getElementById("createProjectModal"),
+          );
+          modal.hide();
+          nameInput.value = "";
+          loadProjects();
+        } else {
+          const data = await res.json();
+          alert("Помилка: " + data.error);
+        }
+      }
+      async function deleteProject(projectId) {
+        const isConfirmed = confirm(
+          "Ви дійсно хочете видалити цей проєкт? Всі пов'язані з ним баги та тести також будуть видалені.",
+        );
+
+        if (isConfirmed) {
+          try {
+            const res = await fetch(`/api/projects/${projectId}`, {
+              method: "DELETE",
+            });
+
+            if (res.ok) {
+              loadProjects();
+            } else {
+              const data = await res.json();
+              alert("Помилка видалення: " + data.error);
+            }
+          } catch (error) {
+            console.error("Помилка:", error);
+            alert("Сталася помилка при видаленні.");
+          }
+        }
+      }
+      // Запуск
+      checkAuth();
+      loadProjects();
+    </script>
+  </body>
+</html>

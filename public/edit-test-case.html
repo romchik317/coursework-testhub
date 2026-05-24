@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Редагувати тест-кейс - TestHub</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .sidebar {
+        min-height: 100vh;
+        width: 280px;
+        background-color: #212529;
+        color: white;
+        position: fixed;
+      }
+      .main-content {
+        margin-left: 280px;
+        padding: 20px;
+      }
+      .nav-link {
+        color: #adb5bd;
+      }
+      .form-label {
+        font-weight: 500;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar d-flex flex-column p-3">
+      <a
+        href="/"
+        class="d-flex align-items-center mb-3 text-white text-decoration-none"
+      >
+        <i class="bi bi-check2-square fs-3 me-2"></i
+        ><span class="fs-4">TestHub</span>
+      </a>
+      <hr />
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li>
+          <a href="/" class="nav-link"
+            ><i class="bi bi-speedometer2 me-2"></i> Dashboard</a
+          >
+        </li>
+        <li>
+          <a href="/test-cases.html" class="nav-link text-white bg-primary"
+            ><i class="bi bi-file-earmark-text me-2"></i> Test Cases</a
+          >
+        </li>
+        <li>
+          <a href="/issues.html" class="nav-link"
+            ><i class="bi bi-bug me-2"></i> Issues</a
+          >
+        </li>
+        <li>
+          <a href="/projects.html" class="nav-link"
+            ><i class="bi bi-folder me-2"></i> Projects</a
+          >
+        </li>
+      </ul>
+      <div class="mt-auto border-top pt-3 border-secondary">
+        <div class="d-flex align-items-center text-white mb-2">
+          <i class="bi bi-person-circle fs-3 me-2 text-info"></i>
+          <div style="line-height: 1.2">
+            <strong id="current-user-name">Завантаження...</strong><br />
+            <small id="current-user-role" class="text-muted">...</small>
+          </div>
+        </div>
+        <button
+          onclick="logout()"
+          class="btn btn-sm btn-outline-light w-100 mt-2"
+        >
+          <i class="bi bi-box-arrow-right me-1"></i> Вийти
+        </button>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <header
+        class="d-flex justify-content-between align-items-center pb-2 mb-4 border-bottom"
+      >
+        <h1 class="h2">
+          Редагування тест-кейсу
+          <span id="tc-id-display" class="text-muted ms-2"></span>
+        </h1>
+        <a href="/test-cases.html" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left me-1"></i> Назад до списку
+        </a>
+      </header>
+
+      <form id="edit-tc-form" class="bg-white p-4 rounded shadow-sm">
+        <div class="row mb-3">
+          <div class="col-md-8">
+            <label class="form-label text-danger">Назва *</label>
+            <input type="text" id="tc-title" class="form-control" required />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Пріоритет</label>
+            <select id="tc-priority" class="form-select">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Статус</label>
+            <select id="tc-status" class="form-select">
+              <option value="Untested">Untested</option>
+              <option value="Passed">Passed</option>
+              <option value="Failed">Failed</option>
+              <option value="Blocked">Blocked</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Опис / Передумови (Preconditions)</label>
+          <textarea id="tc-desc" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Кроки відтворення (Steps)</label>
+          <textarea id="tc-steps" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"
+            >Очікуваний результат (Expected Result)</label
+          >
+          <textarea id="tc-expected" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="text-end border-top pt-3">
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check2-circle me-1"></i> Зберегти зміни
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <script>
+      async function checkAuth() {
+        const res = await fetch("/api/me");
+
+        if (!res.ok) {
+          window.location.href = "/login.html";
+          return;
+        }
+
+        const currentUser = await res.json();
+
+        if (currentUser.role === "Viewer") {
+          alert("Доступ заборонено. У вас немає прав редагувати тест-кейси.");
+          window.location.href = "/test-cases.html";
+        }
+      }
+
+      checkAuth();
+      const urlParams = new URLSearchParams(window.location.search);
+      const tcId = urlParams.get("id");
+
+      if (!tcId) {
+        alert("Помилка: ID не знайдено!");
+        window.location.href = "/test-cases.html";
+      }
+
+      document.getElementById("tc-id-display").innerText = `#TC-${tcId}`;
+
+      fetch(`/api/test-cases/${tcId}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.error) return (window.location.href = "/test-cases.html");
+
+          document.getElementById("tc-title").value = data.title || "";
+          document.getElementById("tc-priority").value =
+            data.priority || "Medium";
+          document.getElementById("tc-status").value =
+            data.status || "Untested";
+          document.getElementById("tc-desc").value = data.description || "";
+          document.getElementById("tc-steps").value = data.steps || "";
+          document.getElementById("tc-expected").value =
+            data.expected_result || "";
+        });
+
+      document
+        .getElementById("edit-tc-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const payload = {
+            title: document.getElementById("tc-title").value,
+            priority: document.getElementById("tc-priority").value,
+            status: document.getElementById("tc-status").value,
+            description: document.getElementById("tc-desc").value,
+            steps: document.getElementById("tc-steps").value,
+            expected_result: document.getElementById("tc-expected").value,
+          };
+
+          const response = await fetch(`/api/test-cases/${tcId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (response.ok) {
+            window.location.href = "/test-cases.html";
+          } else {
+            alert("Помилка оновлення!");
+          }
+        });
+    </script>
+    <script>
+      let currentUser = null;
+
+      async function checkAuth() {
+        const res = await fetch("/api/me");
+
+        if (!res.ok) {
+          window.location.href = "/login.html";
+          return;
+        }
+
+        currentUser = await res.json();
+
+        document.getElementById("current-user-name").innerText =
+          currentUser.fullName;
+        document.getElementById("current-user-role").innerText =
+          currentUser.role;
+      }
+
+      async function logout() {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.href = "/login.html";
+      }
+
+      checkAuth();
+    </script>
+  </body>
+</html>
